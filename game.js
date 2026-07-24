@@ -1,93 +1,77 @@
-function getComputerChoice(){
-    let compChoice = Math.floor(Math.random()*3);
-    if (compChoice <= 0){
+// 1. Initialize scores globally
+let humanScore = 0;
+let computerScore = 0; 
+
+// 2. Select DOM elements
+const buttons = document.querySelectorAll("button");
+const scoreBoard = document.querySelector("#scoreboard");
+const resultsDiv = document.querySelector("#results");
+
+// Display initial score
+scoreBoard.textContent = "Your score: " + humanScore + " | Computer score: " + computerScore;
+
+function getComputerChoice() {
+    let compChoice = Math.floor(Math.random() * 3);
+    if (compChoice <= 0) {
         return "rock";
-    }
-    else if (compChoice <= 1){
+    } else if (compChoice <= 1) {
         return "paper";
-    }
-    else{
+    } else {
         return "scissors";
     }
 }
 
-
-function getHumanChoice(){
-    let humanChoice = prompt("Enter rock, paper or scissors")
-
-   return humanChoice;
-}
-
-
-
-
-
-function playGame(){
-
 function playRound(humanChoice, computerChoice) {
-    
-  if (humanChoice===computerChoice)
-    console.log("It's a tie!");
+    let roundMessage = "";
 
-   else if (humanChoice==="rock" && computerChoice==="paper"){
-    computerScore++ ;                         
-    console.log("You lose! Paper beats Rock");
-   }
+    // Determine round winner
+    if (humanChoice === computerChoice) {
+        roundMessage = "It's a tie!";
+    } else if (
+        (humanChoice === "rock" && computerChoice === "scissors") ||
+        (humanChoice === "paper" && computerChoice === "rock") ||
+        (humanChoice === "scissors" && computerChoice === "paper")
+    ) {
+        humanScore++;                         
+        roundMessage = `You win! ${humanChoice} beats ${computerChoice}.`;
+    } else {
+        computerScore++;                         
+        roundMessage = `You lose! ${computerChoice} beats ${humanChoice}.`;
+    }
 
-   else if (humanChoice==="rock" && computerChoice==="scissors"){
-    humanScore++;                         
-    console.log("You win! Rock beats Scissors");
-   }
+    // DOM Update: Display round result and running score (Req 2.3 & 2.4)
+    resultsDiv.textContent = roundMessage;
+    scoreBoard.textContent = "Your score: " + humanScore + " | Computer score: " + computerScore;
 
-
-
-    else if (humanChoice==="paper" && computerChoice==="rock"){
-    humanScore++;                         
-    console.log("You Win! Paper beats Rock");
-   }
-
-    else if (humanChoice==="paper" && computerChoice==="scissors"){
-    computerScore++ ;                         
-    console.log("You lose! Scissor beats Paper");
-   }
-
-
-    else if (humanChoice==="scissors" && computerChoice==="rock"){
-    computerScore++ ;                         
-    console.log("You lose! Rock beats Scissor");
-   }
-
-    else if (humanChoice==="scissors" && computerChoice==="paper"){
-    humanScore++ ;                         
-    console.log("You win! Scissor beats Paper");
-   }
-
-
+    // Check if someone reached 5 points (Req 2.4)
+    if (humanScore === 5 || computerScore === 5) {
+        announceWinner();
+    }
 }
 
-let humanScore = 0;
-let computerScore = 0;  
+function announceWinner() {
+    if (humanScore > computerScore) {
+        resultsDiv.textContent = "Game Over: You win the game!! 🎉";
+    } else {
+        resultsDiv.textContent = "Game Over: You lost the game. 🤖";
+    }
 
-function doRound(){  
-const humanSelection = getHumanChoice().toLowerCase();
-const computerSelection = getComputerChoice();
-
-playRound(humanSelection, computerSelection);
+    // Optional: Disable buttons so the game stops playing after 5 points
+    buttons.forEach((button) => {
+        button.disabled = true;
+    });
 }
 
-doRound();
-doRound();
-doRound();
-doRound();
-doRound();
-
-if (humanScore===computerScore){
-    console.log("Final score: It's a tie!")
-}
-
-else
-     console.log(humanScore > computerScore ? "Final Score: You win!!" : "Final Score: You lost");
-
-}
-
-playGame();
+// 3. Set up event listeners ONCE (Req 2.2)
+buttons.forEach((button) => {
+    button.addEventListener("click", (e) => {
+        // Only play if neither player has reached 5 points yet
+        if (humanScore < 5 && computerScore < 5) {
+            // Fixed the typo: added () to toLowerCase
+            const humanSelection = e.target.textContent.toLowerCase();
+            const computerSelection = getComputerChoice();
+            
+            playRound(humanSelection, computerSelection);
+        }
+    });
+});
